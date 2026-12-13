@@ -11,6 +11,10 @@ Testador de continuidade analógico para bancada (sem microcontrolador), em duas
 
 Nas duas versões, o **buzzer + LED** indicam continuidade e o **VU-meter** mostra de forma gradual o quanto a ligação é boa.
 
+**Caixa 3D para impressão (versão 1):** veja a pasta [`caixa/`](caixa/README.md).
+
+![Caixa](caixa/imagens/caixa_v1_montada.png)
+
 ---
 
 # Versão 1 — transistor
