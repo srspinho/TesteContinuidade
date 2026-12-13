@@ -81,3 +81,88 @@ openscad -o caixa_v1_tampa.stl -D 'parte="tampa"' caixa_v1.scad
 
 - PLA ou PETG, camada de 0,2 mm, 3 perímetros, 20% de preenchimento.
 - Nenhuma das peças precisa de suporte. A tampa imprime de cabeça para baixo: a face de cima fica direto na mesa e sai lisa.
+
+---
+
+# Caixa COMPACTA — Versão 1
+
+Mesmo circuito da versão 1, reorganizado para ocupar o menor espaço possível:
+**66 × 59 × 34 mm** (contra 114 × 74 × 40,5 mm da caixa anterior, ~60% menos volume).
+
+![Caixa compacta montada](imagens/compacta_montada.png)
+
+![Caixa compacta explodida](imagens/compacta_explodida.png)
+
+| Base | Tampa por baixo (como sai na impressora) |
+|---|---|
+| ![Base compacta](imagens/compacta_base.png) | ![Tampa compacta](imagens/compacta_tampa_baixo.png) |
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `caixa_compacta.scad` | Modelo paramétrico |
+| `caixa_compacta_base.stl` | Base, pronta para imprimir |
+| `caixa_compacta_tampa.stl` | Tampa, já virada (face de cima na mesa) |
+| `../imagens/placa_perfurada_compacta.png` | Montagem da placa compacta (10 × 9 furos) |
+
+## O que mudou para ficar compacta
+
+- **Placa perfurada nova:** só **10 × 9 furos (25,4 × 22,9 mm)**, com Q1, R2, R3, R4 (em pé), R5 e RV1. Ela fica colada no fundo com fita dupla-face espessa, dentro de 4 cantoneiras que a posicionam com o trimpot exatamente embaixo do furo CAL.
+- **Buzzer e LED** saem da placa e ficam presos na tampa, ligados por fios. O buzzer é colado num rebaixo de 0,6 mm sob os furos de som.
+- **Pilhas em pé:** o suporte de 2 × AAA fica deitado de lado junto à parede de trás (52 × 15 mm de área no fundo, 26 mm de altura).
+- **VU-meter no canto:** a moldura encosta nas paredes da frente e da esquerda, que fazem a centralização. Uma cantoneira por baixo da tampa segura o lado de trás.
+- **Pontas com fio fixo:** os fios saem por 2 furos de 4,5 mm na parede direita, marcados **+** e **−**. Dê um nó no fio por dentro para ele não puxar a solda. Com isso, os bornes ficam de fora.
+- **Parafusos nos cantos arredondados:** as 4 torres ficam fora do espaço interno, nos cantos da caixa, e não roubam espaço dos componentes.
+- **Altura interna de 29,5 mm:** é o mínimo para o VU (27 mm) caber por dentro.
+
+## Montagem da placa compacta
+
+![Placa compacta](../imagens/placa_perfurada_compacta.png)
+
+| Componente | Furos |
+|---|---|
+| R5 100 Ω | D2 – H2 |
+| RV1 22 kΩ | G4, H4 (cursor), I4 |
+| R2 4,7 kΩ | C5 – G5 |
+| R3 1 kΩ | D6 – H6 |
+| Q1 BC547 | C = G7, B = H7, E = I7 (face plana para baixo) |
+| R4 470 Ω (em pé) | H8 – H9 |
+
+| Ligação por baixo | Furos |
+|---|---|
+| Barramento +3 V | A1 – J1 |
+| Barramento GND | A9 – J9 |
+| +3 V → R5 | D1 – D2 |
+| R5 → fio do LED (ânodo) | H2 – I2 |
+| Cursor de RV1 → VU + | H4 – J4 |
+| R2 → RV1 | G5 – G4 |
+| Ponta − → R3 e R2 | A6 – D6, C5 – C6 |
+| R3 → base de Q1 → R4 | H6 – H8 |
+| Coletor → fios do buzzer − e LED cátodo | G7 – G8 – F8 |
+| Emissor → GND | I7 – I9 |
+
+| Fio | Furo |
+|---|---|
+| +3 V (vindo da chave SW1) | A1 |
+| Ponta + | B1 |
+| Buzzer + | C1 |
+| LED ânodo | I2 |
+| VU + | J4 |
+| Ponta − | A6 |
+| Buzzer − | F8 |
+| LED cátodo | G8 |
+| Bateria − | A9 |
+| VU − | B9 |
+
+## Medidas para conferir
+
+As medidas do VU são as mesmas da caixa anterior (`vu_mold_x`, `vu_mold_y`, `vu_janela_desloc`). Além delas:
+
+| Parâmetro | Valor usado | O que é |
+|---|---|---|
+| `bat_x`, `bat_y`, `bat_z` | 52 × 15 × 26 mm | Suporte de pilhas **em pé** (comprimento × espessura × altura) |
+| `fio_d` | 4,5 mm | Furo de saída dos fios das pontas |
+| `bz_d`, `bz_h` | 12 × 9,5 mm | Buzzer |
+
+O ponto mais apertado é a **chave gangorra**: ela desce 20 mm da tampa, então sobram ~9 mm sobre a placa (só resistores deitados ficam embaixo dela). Se a sua chave for mais funda que 20 mm, aumente `int_z`.

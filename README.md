@@ -11,7 +11,7 @@ Testador de continuidade analógico para bancada (sem microcontrolador), em duas
 
 Nas duas versões, o **buzzer + LED** indicam continuidade e o **VU-meter** mostra de forma gradual o quanto a ligação é boa.
 
-**Caixa 3D para impressão (versão 1):** veja a pasta [`caixa/`](caixa/README.md).
+**Caixa 3D para impressão (versão 1):** veja a pasta [`caixa/`](caixa/README.md). Há duas opções: a caixa padrão e uma **versão compacta** (66 × 59 × 34 mm, com placa de 10 × 9 furos).
 
 ![Caixa](caixa/imagens/caixa_v1_montada.png)
 
