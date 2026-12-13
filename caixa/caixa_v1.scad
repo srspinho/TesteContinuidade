@@ -19,13 +19,16 @@ folga = 0.3;    // folga de encaixe da tampa
 torre_d = 7.5;  furo_guia = 2.6;  furo_tampa = 3.4;  cabeca_d = 6.2;
 torre_pos = [[3.75,3.75],[int_x-3.75,3.75],[3.75,int_y-3.75],[int_x-3.75,int_y-3.75]];
 
-// ---------- VU-meter ----------
-vu_pos = [30, 24];          // centro na tampa (coord. internas)
-vu_corpo_d = 18.5;          // diâmetro do corpo traseiro (CONFIRA)
+// ---------- VU-meter (montado todo por dentro, encostado por baixo da tampa) ----------
+vu_pos = [30, 24];          // centro do mostrador na tampa (coord. internas)
+vu_janela_d = 22;           // diâmetro do círculo visível do mostrador
+vu_janela_desloc = [0, 0];  // deslocamento do círculo em relação ao centro da moldura
 vu_mold_x = 26.5;           // moldura frontal: largura (CONFIRA)
 vu_mold_y = 30.5;           // moldura frontal: altura  (CONFIRA)
-vu_rebaixo = 1.0;           // rebaixo p/ assentar a moldura
+vu_mold_z = 10;             // moldura frontal: espessura (só p/ visualização)
+vu_corpo_d = 18.5;          // corpo traseiro (só p/ visualização)
 vu_prof = 27;               // profundidade total do instrumento
+vu_guia_h = 4;              // altura das cantoneiras que centralizam o VU por baixo da tampa
 
 // ---------- LED ----------
 led_pos = [70, 14];  led_d = 7.8;
@@ -115,35 +118,30 @@ module base() {
 }
 
 // ------------------------- TAMPA -------------------------
-// modelada com a face de cima em z = tampa_esp (imprimir de cabeça para baixo)
+// Placa lisa: face de cima em z = tampa_esp, face de baixo em z = 0.
+// Tudo o que não é furo fica por baixo (z < 0); imprimindo a tampa de cabeça
+// para baixo, nada precisa de suporte e a face visível sai lisa.
 module tampa() {
     difference() {
         union() {
             rrect(ext_x, ext_y, tampa_esp, raio);
-            // aba de encaixe por dentro das paredes
-            difference() {
-                translate([parede + folga, parede + folga, -3])
-                    rrect(int_x - 2*folga, int_y - 2*folga, 3, max(raio - parede - folga, 0.5));
-                translate([parede + folga + 1.4, parede + folga + 1.4, -4])
-                    rrect(int_x - 2*folga - 2.8, int_y - 2*folga - 2.8, 5, max(raio - parede - folga - 1.4, 0.5));
-                for (p = torre_pos) translate([parede + p[0], parede + p[1], -4])
-                    cylinder(d = torre_d + 1, h = 5);
-            }
+            // cantoneiras que centralizam a moldura do VU por baixo da tampa
+            translate([parede + vu_pos[0] - vu_janela_desloc[0], parede + vu_pos[1] - vu_janela_desloc[1], 0])
+                for (sx = [-1, 1], sy = [-1, 1])
+                    translate([sx*(vu_mold_x/2 + 0.3), sy*(vu_mold_y/2 + 0.3), -vu_guia_h])
+                        mirror([sx < 0 ? 1 : 0, 0, 0]) mirror([0, sy < 0 ? 1 : 0, 0])
+                            difference() {
+                                translate([-6, -6, 0]) cube([7.6, 7.6, vu_guia_h]);
+                                translate([-7, -7, -1]) cube([7, 7, vu_guia_h + 2]);
+                            }
         }
-        // furos dos parafusos com rebaixo p/ cabeça
+        // furos dos parafusos com escareado p/ cabeça chata
         for (p = torre_pos) translate([parede + p[0], parede + p[1], -1]) {
             cylinder(d = furo_tampa, h = tampa_esp + 2);
             translate([0, 0, 1 + tampa_esp - 1.6]) cylinder(d1 = furo_tampa, d2 = cabeca_d, h = 1.61);
         }
-        // VU-meter: furo do corpo + rebaixo da moldura + friso decorativo
-        translate([parede + vu_pos[0], parede + vu_pos[1], 0]) {
-            translate([0, 0, -5]) cylinder(d = vu_corpo_d, h = tampa_esp + 10);
-            translate([-vu_mold_x/2, -vu_mold_y/2, tampa_esp - vu_rebaixo]) cube([vu_mold_x, vu_mold_y, 2]);
-            translate([0, 0, tampa_esp - 0.6]) linear_extrude(1) difference() {
-                offset(r = 3.2) square([vu_mold_x, vu_mold_y], center = true);
-                offset(r = 2.2) square([vu_mold_x, vu_mold_y], center = true);
-            }
-        }
+        // janela do mostrador do VU
+        translate([parede + vu_pos[0], parede + vu_pos[1], -1]) cylinder(d = vu_janela_d, h = tampa_esp + 2);
         // LED
         translate([parede + led_pos[0], parede + led_pos[1], -5]) cylinder(d = led_d, h = 10);
         // chave gangorra + afinamento por baixo p/ as travas
@@ -154,15 +152,9 @@ module tampa() {
         // acesso ao trimpot RV1 (calibração do VU)
         translate([parede + rv1_pos[0], parede + rv1_pos[1], -5]) cylinder(d = 3.5, h = 10);
         // furos de som sobre o buzzer
-        translate([parede + bz_pos[0], parede + bz_pos[1], -5])
+        translate([parede + bz_pos[0], parede + bz_pos[1], -5]) {
             for (a = [0:60:359]) rotate(a) translate([4.2, 0, 0]) cylinder(d = 2, h = 10);
-        translate([parede + bz_pos[0], parede + bz_pos[1], -5]) cylinder(d = 2, h = 10);
-        // textos gravados na face de cima
-        translate([0, 0, tampa_esp - 0.6]) linear_extrude(1) {
-            translate([parede + 33, parede + 56]) texto("CONTINUIDADE", 5.5);
-            translate([parede + led_pos[0], parede + led_pos[1] - 8]) texto("LED", 3.5);
-            translate([parede + sw_pos[0], parede + sw_pos[1] + 14]) texto("LIGA", 3.5);
-            translate([parede + rv1_pos[0] - 3.5, parede + rv1_pos[1]]) texto("CAL VU ", 3, "right");
+            cylinder(d = 2, h = 10);
         }
     }
 }
@@ -184,10 +176,11 @@ module fantasmas() {
 }
 // peças presas na tampa (z = 0 é a face de baixo da tampa)
 module fantasmas_tampa() {
-    // VU-meter
-    translate([parede + vu_pos[0], parede + vu_pos[1], tampa_esp - vu_rebaixo]) {
-        color("white", 0.9) translate([0, 0, -(vu_prof - 10)]) cylinder(d = vu_corpo_d - 0.5, h = vu_prof - 10);
-        color("lightcyan", 0.6) translate([-vu_mold_x/2 + 0.2, -vu_mold_y/2 + 0.2, 0]) cube([vu_mold_x - 0.4, vu_mold_y - 0.4, 10]);
+    // VU-meter (todo por dentro)
+    translate([parede + vu_pos[0] - vu_janela_desloc[0], parede + vu_pos[1] - vu_janela_desloc[1], 0]) {
+        color("lightcyan", 0.6) translate([-vu_mold_x/2, -vu_mold_y/2, -vu_mold_z]) cube([vu_mold_x, vu_mold_y, vu_mold_z]);
+        color("white", 0.95) translate([vu_janela_desloc[0], vu_janela_desloc[1], -1]) cylinder(d = vu_janela_d - 0.4, h = 0.9);
+        color("white", 0.9) translate([0, 0, -vu_prof]) cylinder(d = vu_corpo_d, h = vu_prof - vu_mold_z);
     }
     // chave
     translate([parede + sw_pos[0], parede + sw_pos[1], tampa_esp]) {
