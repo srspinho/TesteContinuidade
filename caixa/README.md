@@ -86,16 +86,27 @@ openscad -o caixa_v1_tampa.stl -D 'parte="tampa"' caixa_v1.scad
 
 # Caixa COMPACTA — Versão 1
 
-Mesmo circuito da versão 1, reorganizado para ocupar o menor espaço possível:
-**66 × 59 × 34 mm** (contra 114 × 74 × 40,5 mm da caixa anterior, ~60% menos volume).
+Mesmo circuito da versão 1, com os itens da tampa na disposição do esboço:
+**87 × 61 × 34 mm** (contra 114 × 74 × 40,5 mm da caixa padrão).
+
+```
+ ┌──────────────────────────────────────┐
+ │  (LED)      ::: buzzer      ( VU  )  │   ← fundo
+ │                             (22,5 )  │
+ │  [ liga/desl ]          ●  ●         │   ← frente
+ │                       preto vermelho │
+ └──────────────────────────────────────┘
+```
 
 ![Caixa compacta montada](imagens/compacta_montada.png)
 
+![Tampa vista de cima](imagens/compacta_tampa.png)
+
 ![Caixa compacta explodida](imagens/compacta_explodida.png)
 
-| Base | Tampa por baixo (como sai na impressora) |
+| Base com os componentes | Tampa por baixo (como sai na impressora) |
 |---|---|
-| ![Base compacta](imagens/compacta_base.png) | ![Tampa compacta](imagens/compacta_tampa_baixo.png) |
+| ![Base compacta](imagens/compacta_interior.png) | ![Tampa compacta](imagens/compacta_tampa_baixo.png) |
 
 ## Arquivos
 
@@ -106,15 +117,24 @@ Mesmo circuito da versão 1, reorganizado para ocupar o menor espaço possível:
 | `caixa_compacta_tampa.stl` | Tampa, já virada (face de cima na mesa) |
 | `../imagens/placa_perfurada_compacta.png` | Montagem da placa compacta (10 × 9 furos) |
 
-## O que mudou para ficar compacta
+## Disposição
 
-- **Placa perfurada nova:** só **10 × 9 furos (25,4 × 22,9 mm)**, com Q1, R2, R3, R4 (em pé), R5 e RV1. Ela fica colada no fundo com fita dupla-face espessa, dentro de 4 cantoneiras que a posicionam com o trimpot exatamente embaixo do furo CAL.
-- **Buzzer e LED** saem da placa e ficam presos na tampa, ligados por fios. O buzzer é colado num rebaixo de 0,6 mm sob os furos de som.
-- **Pilhas em pé:** o suporte de 2 × AAA fica deitado de lado junto à parede de trás (52 × 15 mm de área no fundo, 26 mm de altura).
-- **VU-meter no canto:** a moldura encosta nas paredes da frente e da esquerda, que fazem a centralização. Uma cantoneira por baixo da tampa segura o lado de trás.
-- **Pontas com fio fixo:** os fios saem por 2 furos de 4,5 mm na parede direita, marcados **+** e **−**. Dê um nó no fio por dentro para ele não puxar a solda. Com isso, os bornes ficam de fora.
-- **Parafusos nos cantos arredondados:** as 4 torres ficam fora do espaço interno, nos cantos da caixa, e não roubam espaço dos componentes.
-- **Altura interna de 29,5 mm:** é o mínimo para o VU (27 mm) caber por dentro.
+| Item (na tampa) | Posição | Medida |
+|---|---|---|
+| LED | atrás, à esquerda | furo de 7,8 mm |
+| Buzzer | atrás, centro-esquerda | 7 furos de som de 1,8 mm, rebaixo de 0,6 mm para colar |
+| VU-meter | atrás, à direita | **janela de 22,5 mm**; a moldura encosta nas paredes de trás e da direita e uma cantoneira segura o canto da frente-esquerda |
+| Chave liga/desliga | frente, à esquerda (deitada) | recorte 19 × 12,5 mm, tampa afinada para 1,5 mm em volta para as travas |
+| Fios das pontas | frente, centro-direita | 2 furos de 4,5 mm: **preto à esquerda, vermelho à direita** |
+
+Dentro da base:
+
+- **Pilhas deitadas** no fundo, atrás à esquerda (suporte 52 × 26 × 15 mm), embaixo do LED e do buzzer, presas por cantoneiras de 6 mm.
+- **Placa perfurada compacta** (10 × 9 furos, 25,4 × 22,9 mm) na frente, no centro, colada com fita dupla-face dentro de 4 cantoneiras.
+- O corpo do VU (27 mm) fica todo para dentro, à direita das pilhas.
+- Os fios das pontas passam pela tampa: dê um nó em cada fio por dentro para ele não puxar a solda.
+- **Não há furo CAL:** ajuste o RV1 com a tampa aberta (a calibração só é feita uma vez).
+- Torres dos parafusos nos cantos arredondados, fora do espaço interno.
 
 ## Montagem da placa compacta
 
@@ -161,8 +181,9 @@ As medidas do VU são as mesmas da caixa anterior (`vu_mold_x`, `vu_mold_y`, `vu
 
 | Parâmetro | Valor usado | O que é |
 |---|---|---|
-| `bat_x`, `bat_y`, `bat_z` | 52 × 15 × 26 mm | Suporte de pilhas **em pé** (comprimento × espessura × altura) |
-| `fio_d` | 4,5 mm | Furo de saída dos fios das pontas |
+| `bat_x`, `bat_y`, `bat_z` | 52 × 26 × 15 mm | Suporte de pilhas **deitado** |
+| `vu_janela_d` | 22,5 mm | Janela do VU |
+| `fio_d` | 4,5 mm | Furos dos fios das pontas, na tampa |
 | `bz_d`, `bz_h` | 12 × 9,5 mm | Buzzer |
 
-O ponto mais apertado é a **chave gangorra**: ela desce 20 mm da tampa, então sobram ~9 mm sobre a placa (só resistores deitados ficam embaixo dela). Se a sua chave for mais funda que 20 mm, aumente `int_z`.
+O ponto mais apertado é a **chave gangorra**: ela desce 20 mm da tampa, e fica sobre a borda esquerda da placa, com ~9 mm de folga. Se a sua chave for mais funda que 20 mm, aumente `int_z`.
